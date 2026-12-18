@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-NotMe v1.00 — Email Intelligence & Verification
+NotMe v1.01 — Email Intelligence & Verification
 Developer: Hafed Mehdi Salah Eddine — FOX COMPANY — Algeria
 Copyright (c) 2026
 
@@ -35,7 +35,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-VERSION = "1.00"
+VERSION = "1.01"
 DEVELOPER = "Hafed Mehdi Salah Eddine"
 COMPANY = "FOX COMPANY"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -763,7 +763,6 @@ def engine_domain(domain):
         findings.append(Finding("domain_free", "good", 12, domain=domain))
     else:
         details["custom_domain"] = True
-        findings.append(Finding("domain_custom", "good", 6))
         # disposable pattern heuristic (only for unknown custom domains)
         core = labels[-2] if len(labels) >= 2 else domain
         if any(k in core for k in DISPOSABLE_KEYWORDS):
@@ -778,6 +777,10 @@ def engine_domain(domain):
         if best and 1 <= best_d <= 2:
             details["typo_suggestion"] = best
             findings.append(Finding("domain_typo", "bad", -35, suggestion=best))
+        # v1.01: a typo/impersonation or disposable-pattern domain must not
+        # also collect the "+6 custom company domain" bonus (contradiction).
+        if not details.get("typo_suggestion") and not details.get("disposable_pattern"):
+            findings.append(Finding("domain_custom", "good", 6))
     if tld not in KNOWN_TLDS and not tld.startswith("xn--"):
         findings.append(Finding("domain_unknown_tld", "bad", -15, tld=tld))
     if len(labels) >= 4:
@@ -1033,7 +1036,8 @@ def check_email(email, lang="ar", online=True):
     result["coverage"] = coverage
     # confidence: coverage weighted by evidence strength
     strength = min(100, sum(abs(f.points) for f in findings))
-    result["confidence"] = int(round(0.6 * coverage + 0.4 * strength))
+    # v1.01: public signals can never justify 100% confidence.
+    result["confidence"] = min(95, int(round(0.6 * coverage + 0.4 * strength)))
     return result
 
 def result_to_json(result):

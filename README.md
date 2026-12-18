@@ -1,4 +1,4 @@
-# NotMe v1.00 — Email Intelligence & Verification
+# NotMe v1.01 — Email Intelligence & Verification
 
 **Developer:** Hafed Mehdi Salah Eddine — **FOX COMPANY** — Algeria © 2026
 
@@ -49,3 +49,7 @@ history in `notme.db` (SQLite). Batch mode also writes a CSV summary.
 ## Console commands
 `check <email>` · just type an email · `batch <file>` · `history` · `stats` ·
 `lang ar|en|fr` · `about` · `help` · `exit`
+
+## Changelog
+- **v1.01** (2026-12-18): scoring fix — typo/impersonation and disposable-pattern domains no longer collect the +6 custom-domain bonus; confidence is capped at 95% because public signals can never justify 100%.
+- **v1.00** (2026-12-18): first release.
