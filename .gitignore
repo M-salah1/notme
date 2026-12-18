@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+notme.db
+.notme_lang
+reports/
